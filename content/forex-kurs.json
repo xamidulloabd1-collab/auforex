@@ -145,6 +145,7 @@
     },
     "14": {
       "title": "Fibonacci va likvidlik: BSL va SSL oralig‘idagi zonalar",
+      "authorCheck": "Muallif bilan tekshirilsin: Fibonacci BSL–SSL oralig‘iga qanday tortilishi va qaysi darajalar (masalan, 0.62) ishlatilishi nutqdan aniq eshitilmadi; tavsif ekrandagi chizmalarga (BSL, SSL, FIBO zonasi) tayanadi.",
       "coverTitle": "Fibonacci va likvidlik zonalari",
       "category": "Strategiyalar",
       "level": "INTERMEDIATE",
@@ -156,6 +157,7 @@
     },
     "15": {
       "title": "Inducement (IDM): likvidlik tuzog‘i va tasdiq bilan kirish",
+      "authorCheck": "Muallif bilan tekshirilsin: nutqda «indus…» deb eshitiladigan atama Smart Money’dagi inducement (IDM) deb talqin qilindi.",
       "coverTitle": "Inducement: likvidlik tuzog‘i",
       "category": "Texnik tahlil",
       "level": "ADVANCED",

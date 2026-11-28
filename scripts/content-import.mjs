@@ -258,6 +258,7 @@ export function applyMeta(categories, meta) {
       ...(m.coverTitle ? { coverTitle: m.coverTitle } : {}),
       ...(m.motif ? { motif: m.motif } : {}),
       ...(m.summary ? { summary: m.summary } : {}),
+      ...(m.authorCheck ? { authorCheck: m.authorCheck } : {}),
       description: m.description ?? l.description ?? null,
       level: m.level ?? l.level ?? null,
       access: m.access ?? l.access,
@@ -386,7 +387,7 @@ function planMarkdown(p) {
     }
     lines.push("");
     for (const l of lessons) {
-      lines.push(`### ${l.number}-dars. ${l.title}`, "", ...(l.description ? [l.description, ""] : []), ...(l.topics?.length ? [`Mavzular: ${l.topics.join(" · ")}`, ""] : []), ...(l.cover ? [`Muqova: \`${l.cover}\``, ""] : []));
+      lines.push(`### ${l.number}-dars. ${l.title}`, "", ...(l.description ? [l.description, ""] : []), ...(l.topics?.length ? [`Mavzular: ${l.topics.join(" · ")}`, ""] : []), ...(l.authorCheck ? [`> ${l.authorCheck}`, ""] : []), ...(l.cover ? [`Muqova: \`${l.cover}\``, ""] : []));
     }
     return lines.join("\n");
   }
