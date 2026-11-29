@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TrophyIcon } from "lucide-react";
+import { SparklesIcon, TrophyIcon } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getMyChallenges } from "@/lib/data/dashboard";
 import { CHALLENGE_TYPE_LABELS, OUTCOME_LABELS, SUBMISSION_STATUS_LABELS } from "@/lib/constants";
@@ -19,7 +19,15 @@ export default async function MyChallengesPage() {
 
   return (
     <>
-      <DashTitle title="Mening challenge’larim" description="Mavjud, qatnashgan va yakunlangan challenge’lar hamda yutuqlaringiz." />
+      <DashTitle
+        title="Mening challenge’larim"
+        description="Mavjud, qatnashgan va yakunlangan challenge’lar hamda yutuqlaringiz."
+        actions={
+          <p className="inline-flex w-fit items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-sm" data-testid="xp-total">
+            <SparklesIcon className="size-4 text-gold-soft" /> Jami XP: <span className="font-mono font-semibold text-gold-soft">{data.xpTotal}</span>
+          </p>
+        }
+      />
 
       <section aria-labelledby="available">
         <h2 id="available" className="font-display text-lg font-bold">
@@ -39,7 +47,7 @@ export default async function MyChallengesPage() {
                   </p>
                 </div>
                 <Button asChild size="sm" variant="secondary">
-                  <Link href={viewer.hasPremium ? `/challenge/${c.slug}` : "/subscription"}>{viewer.hasPremium ? "Qatnashish" : "PRO"}</Link>
+                  <Link href={viewer.hasPremium || c.isFree ? `/challenge/${c.slug}` : "/subscription"}>{viewer.hasPremium || c.isFree ? "Qatnashish" : "PRO"}</Link>
                 </Button>
               </li>
             ))}
@@ -63,11 +71,17 @@ export default async function MyChallengesPage() {
                 <li key={s.id}>
                   <Link href={`/challenge/${s.challenge.slug}`} className="flex flex-wrap items-center gap-3 px-5 py-4 hover:bg-secondary/40">
                     <span className="min-w-0 flex-1 font-medium">{s.challenge.title}</span>
-                    <Badge variant="secondary">{SUBMISSION_STATUS_LABELS[s.status]}</Badge>
-                    {s.score != null && (
-                      <span className="font-mono text-sm">
-                        {s.score}/{s.challenge.maxScore}
-                      </span>
+                    {s.challenge.timeLimitMinutes ? (
+                      s.score != null && <span className="font-mono text-sm">Eng yaxshi natija: {s.score}%</span>
+                    ) : (
+                      <>
+                        <Badge variant="secondary">{SUBMISSION_STATUS_LABELS[s.status]}</Badge>
+                        {s.score != null && (
+                          <span className="font-mono text-sm">
+                            {s.score}/{s.challenge.maxScore}
+                          </span>
+                        )}
+                      </>
                     )}
                     {s.result && (
                       <Badge variant={s.result.outcome === "WINNER" ? "default" : "success"}>

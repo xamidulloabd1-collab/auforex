@@ -1,28 +1,32 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftIcon, AwardIcon, CalendarClockIcon, CheckIcon, GiftIcon, ListChecksIcon, TargetIcon, UsersIcon } from "lucide-react";
+import { ArrowLeftIcon, AwardIcon, CalendarClockIcon, CheckIcon, ClockIcon, GaugeIcon, GiftIcon, ListChecksIcon, SparklesIcon, TargetIcon, UsersIcon } from "lucide-react";
 import { getViewer } from "@/lib/auth/session";
 import { getChallengeDetail } from "@/lib/data/challenges";
-import { CHALLENGE_TYPE_LABELS, OUTCOME_LABELS, SUBMISSION_STATUS_LABELS } from "@/lib/constants";
+import { CHALLENGE_TYPE_LABELS, EXPERIENCE_LABELS, OUTCOME_LABELS, SUBMISSION_STATUS_LABELS } from "@/lib/constants";
+import { isTimedQuiz } from "@/lib/challenges/attempts";
 import { cn, formatDateTime } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { RiskDisclaimer } from "@/components/shared/risk-disclaimer";
 import { ProAccessGate } from "@/components/subscription/pro-access-gate";
 import { PhaseBadge } from "@/components/challenge/challenge-card";
 import { QuizForm, SubmissionForm } from "@/components/challenge/participation";
+import { TimedQuizPanel } from "@/components/challenge/timed-quiz-panel";
 
 export const metadata: Metadata = { title: "Challenge", robots: { index: false } };
 
 export default async function ChallengeDetailPage({ params }: PageProps<"/challenge/[slug]">) {
   const { slug } = await params;
   const viewer = await getViewer();
-  const canParticipate = Boolean(viewer?.hasPremium);
-  const data = await getChallengeDetail(slug, { viewerId: viewer?.id ?? null, isAdmin: Boolean(viewer?.isAdmin), canParticipate });
+  const data = await getChallengeDetail(slug, { viewerId: viewer?.id ?? null, isAdmin: Boolean(viewer?.isAdmin), canParticipate: Boolean(viewer?.hasPremium) });
   if (!data) notFound();
-  const { challenge, phase, rewards, questions, submission, myResult, leaderboard } = data;
+  const { challenge, phase, rewards, questions, submission, myResult, leaderboard, canParticipate } = data;
 
   const isQuiz = challenge.type === "QUIZ";
+  const timed = isTimedQuiz(challenge);
+  const passMark = challenge.passingScore != null ? Math.round((challenge.passingScore * 100) / challenge.maxScore) : null;
   const locked = submission && (submission.status !== "PENDING" || isQuiz);
 
   return (
@@ -35,6 +39,8 @@ export default async function ChallengeDetailPage({ params }: PageProps<"/challe
         <div className="flex flex-wrap items-center gap-2">
           <PhaseBadge phase={phase} />
           <Badge variant="outline">{CHALLENGE_TYPE_LABELS[challenge.type]}</Badge>
+          {challenge.isFree && <Badge variant="success">Bepul</Badge>}
+          {challenge.level && <Badge variant="outline">{EXPERIENCE_LABELS[challenge.level]} daraja</Badge>}
           {challenge.status === "DRAFT" && <Badge variant="warning">Qoralama (admin ko‘rinishi)</Badge>}
         </div>
         <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{challenge.title}</h1>
@@ -52,15 +58,49 @@ export default async function ChallengeDetailPage({ params }: PageProps<"/challe
             <dt className="sr-only">Ishtirokchilar</dt>
             <dd>{challenge.participants} ishtirokchi</dd>
           </div>
-          <div className="flex items-center gap-2">
-            <AwardIcon className="size-4" />
-            <dt className="sr-only">Ball</dt>
-            <dd>
-              Maksimal ball: {challenge.maxScore}
-              {challenge.passingScore != null ? ` · o‘tish bali: ${challenge.passingScore}` : ""}
-            </dd>
-          </div>
+          {timed ? (
+            <>
+              <div className="flex items-center gap-2">
+                <ListChecksIcon className="size-4" />
+                <dt className="sr-only">Savollar</dt>
+                <dd data-testid="meta-questions">{challenge.questionCount} savol</dd>
+              </div>
+              <div className="flex items-center gap-2">
+                <ClockIcon className="size-4" />
+                <dt className="sr-only">Vaqt</dt>
+                <dd data-testid="meta-time">{challenge.timeLimitMinutes} daqiqa</dd>
+              </div>
+              {challenge.maxXp > 0 && (
+                <div className="flex items-center gap-2 text-gold-soft">
+                  <SparklesIcon className="size-4" />
+                  <dt className="sr-only">Maksimal mukofot</dt>
+                  <dd data-testid="meta-xp">{challenge.maxXp} XP</dd>
+                </div>
+              )}
+              {passMark != null && (
+                <div className="flex items-center gap-2">
+                  <GaugeIcon className="size-4" />
+                  <dt className="sr-only">O‘tish chegarasi</dt>
+                  <dd>O‘tish chegarasi: {passMark}%</dd>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="flex items-center gap-2">
+              <AwardIcon className="size-4" />
+              <dt className="sr-only">Ball</dt>
+              <dd>
+                Maksimal ball: {challenge.maxScore}
+                {challenge.passingScore != null ? ` · o‘tish bali: ${challenge.passingScore}` : ""}
+              </dd>
+            </div>
+          )}
         </dl>
+        {challenge.coverUrl && (
+          <div className="relative mt-2 aspect-video w-full max-w-4xl overflow-hidden rounded-2xl border border-border bg-surface">
+            <Image src={challenge.coverUrl} alt={challenge.title} fill priority sizes="(max-width: 1024px) 100vw, 900px" className="object-cover" />
+          </div>
+        )}
       </header>
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_360px]">
@@ -110,7 +150,13 @@ export default async function ChallengeDetailPage({ params }: PageProps<"/challe
               Ishtirok
             </h2>
             <div className="mt-5">
-              {!canParticipate ? (
+              {timed && (viewer ? canParticipate : challenge.isFree) ? (
+                <TimedQuizPanel
+                  challenge={{ ...challenge, timeLimitMinutes: challenge.timeLimitMinutes! }}
+                  viewerId={viewer?.id ?? null}
+                  isOpen={challenge.status === "PUBLISHED" && phase === "OPEN"}
+                />
+              ) : !canParticipate ? (
                 <ProAccessGate isGuest={!viewer} />
               ) : submission && locked ? (
                 <div className="card-surface p-6" data-testid="submission-status">
@@ -195,7 +241,21 @@ export default async function ChallengeDetailPage({ params }: PageProps<"/challe
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <section className="card-surface p-6" aria-labelledby="rewards-title">
+          {timed && challenge.maxXp > 0 && (
+            <section className="card-surface p-6" aria-labelledby="xp-title" data-testid="xp-card">
+              <h2 id="xp-title" className="flex items-center gap-2 font-display font-bold">
+                <SparklesIcon className="size-4 text-gold-soft" /> XP mukofoti
+              </h2>
+              <p className="mt-3 font-display text-3xl font-extrabold gold-text">{challenge.maxXp} XP</p>
+              <ul className="mt-3 grid gap-1.5 text-sm text-muted-foreground">
+                <li>Har bir to‘g‘ri javob — {challenge.xpPerCorrect} XP</li>
+                <li>XP faqat muvaffaqiyatli natija uchun ({passMark ?? 0}% va undan yuqori)</li>
+                <li>XP bir marta beriladi — qayta ishlash mashq sifatida hisoblanadi</li>
+              </ul>
+            </section>
+          )}
+{(!timed || rewards.length > 0) && (
+                    <section className="card-surface p-6" aria-labelledby="rewards-title">
             <h2 id="rewards-title" className="flex items-center gap-2 font-display font-bold">
               <GiftIcon className="size-4 text-gold-soft" /> Mukofotlar
             </h2>
@@ -221,6 +281,7 @@ export default async function ChallengeDetailPage({ params }: PageProps<"/challe
             )}
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Mukofotlar faqat e’lon qilingan shartlar asosida beriladi va kafolatlanmaydi.</p>
           </section>
+          )}
           <RiskDisclaimer>Challenge ta’limiy faoliyat. Real pul kiritish, real hisobda savdo yoki leveraj talab qilinmaydi.</RiskDisclaimer>
         </aside>
       </div>

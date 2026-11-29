@@ -1,0 +1,390 @@
+{
+  "$comment": "Forex Knowledge Challenge — platformaning birinchi rasmiy challenge’i. Savollar «Forex trading: noldan natijagacha» kursining 1–15-video darslari asosida (har darsdan 2 ta). Har bir savolda manba: videodagi vaqt va dalil (nutq yozuvi, slayd yoki ekrandagi yozuv). 14 va 15-darslardagi muallif tasdiqlamagan atamalar (BSL–SSL oralig‘ida Fibonacci qo‘llash usuli, «inducement/IDM») savollarga kiritilmagan. To‘g‘ri javob har doim birinchi variant (`answer`); bazaga yozilganda variantlar aralashtiriladi, test paytida esa har urinishda yana tasodifiy tartibda chiqadi.",
+  "challenge": {
+    "slug": "forex-knowledge-challenge",
+    "title": "Forex Knowledge Challenge",
+    "summary": "Birinchi 15 ta video dars asosida moliyaviy bozorlar va tahliliy bilimlaringizni sinovdan o‘tkazing.",
+    "description": "AU Forex Academy’ning birinchi rasmiy challenge’i. Test «Forex trading: noldan natijagacha» kursining 1–15-video darslari asosida tuzilgan: har bir darsdan 2 tadan, jami 30 ta savol.\n\nTest yakunlangach har bir savolning to‘g‘ri javobi, tushuntirishi va takrorlash uchun tavsiya etilgan video darslar ko‘rsatiladi.",
+    "objectives": [
+      "1–15-darslardagi asosiy tushunchalarni mustahkamlash",
+      "Texnik va fundamental tahlil atamalarini to‘g‘ri tushunish",
+      "Risk va savdo intizomi qoidalarini anglash"
+    ],
+    "requirements": [
+      "Ro‘yxatdan o‘tgan bo‘lish (bepul)",
+      "1–15-video darslarni oldindan ko‘rib chiqish tavsiya etiladi",
+      "Real pul, depozit yoki real savdo talab qilinmaydi"
+    ],
+    "level": "BEGINNER",
+    "isFree": true,
+    "timeLimitMinutes": 20,
+    "xpPerCorrect": 10,
+    "maxScore": 100,
+    "passingScore": 70,
+    "endsAt": "2027-12-31T23:59:00+05:00",
+    "coverKey": "bundled/covers/forex-knowledge-challenge.jpg",
+    "course": "Forex trading: noldan natijagacha"
+  },
+  "questions": [
+    {
+      "lesson": 1,
+      "source": "1-dars ≈27:00–30:00, slayd «Lot — Forex da bitim hajmi: EUR/USD 1 PIPS harakatda 1 LOT = 10$, 0.1 LOT = 1$, 0.01 LOT = 0.1$»",
+      "prompt": "1-darsga ko‘ra, EUR/USD juftligida narx 1 pipsga o‘zgarsa, 0.1 lot hajmli bitim natijasi qanchaga o‘zgaradi?",
+      "answer": "1 $",
+      "wrong": [
+        "10 $",
+        "0.1 $",
+        "100 $"
+      ],
+      "explanation": "Darsdagi jadval bo‘yicha EUR/USD’da 1 pips harakatda 1 lot = 10 $, 0.1 lot = 1 $, 0.01 lot = 0.1 $. Lot hajmi qancha katta bo‘lsa, har bir pipsdagi foyda yoki zarar ham shuncha katta bo‘ladi — shuning uchun bitim hajmi risk bilan birga tanlanadi."
+    },
+    {
+      "lesson": 1,
+      "source": "1-dars ≈18:00, slayd «SPRED — 2 PIPS (1.2614 / 1.2612). Spred: broker har bir bitimdan olib qoladigan foydasi»",
+      "prompt": "1-darsdagi ta’rifga ko‘ra, spred nima?",
+      "answer": "Sotib olish va sotish narxlari orasidagi farq — broker har bir bitimdan oladigan haq",
+      "wrong": [
+        "Sotib olish va sotish narxlari yig‘indisi — bitim ochilganda hisobga qo‘shiladigan bonus",
+        "Bitim yopilganda broker qaytarib beradigan kafolatlangan foyda",
+        "Kun davomidagi eng yuqori va eng past narx orasidagi farq"
+      ],
+      "explanation": "Spred — sotib olish va sotish narxlari orasidagi farq. Darsdagi misolda 1.2614 va 1.2612 narxlari orasidagi farq 2 pips. Bu broker har bir bitimdan oladigan haq bo‘lib, har bir savdoning xarajatiga kiradi."
+    },
+    {
+      "lesson": 2,
+      "source": "2-dars ≈03:00–11:00, slayd «Yapon shamlari: Maximum, Yopilish, Ochilish, Minimum (Up / Down)»",
+      "prompt": "Yapon shami qaysi to‘rt narxni ko‘rsatadi?",
+      "answer": "Ochilish, yopilish, maksimum va minimum",
+      "wrong": [
+        "Faqat ochilish va yopilish — maksimum va minimum shamda ko‘rinmaydi",
+        "Spred, lot, pips va kredit yelkasi qiymatlari",
+        "O‘rtacha narx, savdo hajmi, foiz o‘zgarishi va vaqt"
+      ],
+      "explanation": "Darsdagi slaydda har bir sham to‘rt narxdan tuzilishi ko‘rsatilgan: ochilish, yopilish, maksimum va minimum. Shamning tanasi ochilish va yopilish orasini, uchlari esa davr ichidagi maksimum va minimumni ko‘rsatadi."
+    },
+    {
+      "lesson": 2,
+      "source": "2-dars ≈20:00, nutq: «bozorda hech narsa yuz foiz emas … shoshmasdan ishlasa»",
+      "prompt": "2-darsda sham modellari va darajalar haqida qaysi fikr ta’kidlandi?",
+      "answer": "Bozorda hech narsa 100% aniq emas — shoshmasdan, qoidalarga amal qilib ishlash kerak",
+      "wrong": [
+        "To‘g‘ri topilgan sham modeli har doim foyda keltiradi, shuning uchun riskni hisoblash shart emas",
+        "Trend chizig‘i to‘g‘ri chizilsa, stop loss qo‘yish kerak bo‘lmaydi",
+        "Sham modellari faqat kunlik grafikda ishlaydi, kichik taymfreymlarda ahamiyatsiz"
+      ],
+      "explanation": "Darsda bozorda hech narsa 100% aniq emasligi aytiladi: sham modellari va darajalar faqat ehtimolni ko‘rsatadi. Shuning uchun shoshmasdan, qoidalarga amal qilib va riskni nazorat qilib ishlash kerak."
+    },
+    {
+      "lesson": 3,
+      "source": "3-dars ≈15:00–18:20, nutq: sotib olish — BUY bitimi; «eng qimmat narxda … sotishimiz mumkin va u pastga qarab borgandan keyin foyda qilishimiz mumkin»; ekranda «BUY — Sotib olish, SELL — Sotish»",
+      "prompt": "SELL (sotish) bitimi ochilgandan keyin qachon foyda keltiradi?",
+      "answer": "Narx bitim ochilgan joydan pastga tushganda",
+      "wrong": [
+        "Narx bitim ochilgan joydan yuqoriga ko‘tarilganda",
+        "Narx bitim ochilgan joyda o‘zgarmay turganda",
+        "Faqat savdo sessiyasi yopilganda, narxdan qat’i nazar"
+      ],
+      "explanation": "3-darsda tushuntirilganidek, BUY (sotib olish) bitimi narx ko‘tarilganda, SELL (sotish) bitimi esa narx pastga tushganda foyda keltiradi. Narx kutilganiga teskari yo‘nalsa, bitim zararga ishlaydi."
+    },
+    {
+      "lesson": 3,
+      "source": "3-dars ≈29:50, nutq: «uchburchak … qisilib qisilib qisilib oxiri pastga buzib o‘tib tushib ketgan»",
+      "prompt": "Uchburchak (siqilish) modelida narx qanday harakatlanadi?",
+      "answer": "Tebranishlar tobora torayadi, so‘ng narx bir tomonga kuchli chiqib ketadi",
+      "wrong": [
+        "Narx doim bir xil kenglikdagi kanalda qoladi va undan hech qachon chiqmaydi",
+        "Tebranishlar kengayib boradi, narx esa faqat yuqoriga chiqadi",
+        "Model faqat yangilik vaqtida paydo bo‘ladi va darhol yo‘qoladi"
+      ],
+      "explanation": "Uchburchakda narx tebranishi torayib boradi. Darsdagi misolda narx qisilib-qisilib borib, oxirida uchburchakni pastga yorib o‘tgan va kuchli harakat qilgan."
+    },
+    {
+      "lesson": 4,
+      "source": "4-dars ≈05:00–08:20, nutq: bitim «zararga ketib qolishi mumkin … judayam katta zarar … shuning uchun har bitta bitimda stop loss bo‘ladi»; take profit «o‘sha qismga yetib borganda o‘zi avtomatik yopadi»",
+      "prompt": "4-darsga ko‘ra, stop loss nima uchun har bir bitimda qo‘yilishi kerak?",
+      "answer": "Bitim zararga ketsa, zararni oldindan belgilangan darajada cheklash uchun",
+      "wrong": [
+        "Bitim albatta foyda bilan yopilishini kafolatlash va zararni nolga tushirish uchun",
+        "Bitim ochilish narxini pasaytirib, spredni kamaytirish uchun",
+        "Broker bitimni tezroq ochishi uchun majburiy to‘lov sifatida"
+      ],
+      "explanation": "Har qanday bitim zararga ketishi mumkin. Stop loss belgilangan darajada bitimni avtomatik yopib, katta zararning oldini oladi. Take profit esa narx maqsadga yetganda bitimni foyda bilan avtomatik yopadi."
+    },
+    {
+      "lesson": 4,
+      "source": "4-dars ≈16:00–20:00, ekranda «RSI 14 close SMA 14», nutq: «yetmishga yetib … o‘ttizga yetib», «yuz foiz indikatorga qarash mumkin emas»",
+      "prompt": "RSI indikatorida darsda qaysi ikki daraja asosiy chegaralar sifatida ko‘rsatildi?",
+      "answer": "70 va 30",
+      "wrong": [
+        "100 va 0",
+        "61.8 va 38.2",
+        "90 va 10"
+      ],
+      "explanation": "Darsda RSI’da 70 va 30 darajalari belgilanib, narx shu chegaralarga yetganda e’tibor berish ko‘rsatildi. Shu bilan birga faqat indikatorga 100% tayanib bo‘lmasligi ham ta’kidlandi."
+    },
+    {
+      "lesson": 5,
+      "source": "5-dars ≈10:00–12:30, nutq: katta taymfreymda yo‘nalish; «trend yo‘nalishimiz yuqoriga … bir soatda»",
+      "prompt": "5-darsdagi trend strategiyasida yo‘nalish (trend) qayerda aniqlanadi va savdo qaysi grafikda olib boriladi?",
+      "answer": "Trend katta taymfreymda aniqlanadi, savdo 1 soatlik grafikda olib boriladi",
+      "wrong": [
+        "Trend 1 daqiqalik grafikda aniqlanadi, savdo oylik grafikda olib boriladi",
+        "Trend aniqlanmaydi — kirish faqat yangiliklar bo‘yicha qilinadi",
+        "Ikkalasi ham faqat 5 daqiqalik grafikda, katta taymfreymga qaralmaydi"
+      ],
+      "explanation": "Strategiyada avval bozor yo‘nalishi katta taymfreymda aniqlanadi, kirish nuqtasi esa 1 soatlik grafikda qidiriladi. Shunday qilib savdo katta trend yo‘nalishida ochiladi."
+    },
+    {
+      "lesson": 5,
+      "source": "5-dars ≈11:30–12:30, nutq: «eng kamida uchta bir xil rangda sham … beshta bo‘lsa ham hisobga o‘tadi»",
+      "prompt": "Trend strategiyasida trendga qarshi kamida nechta bir xil rangli sham ketma-ket hosil bo‘lishi kerak?",
+      "answer": "Kamida uchta",
+      "wrong": [
+        "Bitta sham yetarli — trendga qarshi birinchi shamda kiriladi",
+        "Kamida o‘nta — undan kam bo‘lsa signal hisoblanmaydi",
+        "Shamlar soni ahamiyatsiz, faqat rangi muhim"
+      ],
+      "explanation": "Darsdagi qoida bo‘yicha trendga qarshi kamida uchta bir xil rangli sham ketma-ket kelishi kerak (beshta yoki undan ko‘p bo‘lsa ham hisoblanadi). Shundan keyin kirish signali kutiladi; stop loss va take profit oldindan belgilanadi."
+    },
+    {
+      "lesson": 6,
+      "source": "6-dars ≈17:45–20:25, nutq: «konsolidatsiya … flat», «manipulyatsiya degani — bozorda yolg‘on harakat», «manipulyatsiya tugagandan keyin … distributsiya»",
+      "prompt": "«Power of Three» modelida bozor harakatining uch bosqichi qaysi tartibda keladi?",
+      "answer": "Konsolidatsiya → manipulyatsiya → distributsiya",
+      "wrong": [
+        "Distributsiya → konsolidatsiya → manipulyatsiya",
+        "Manipulyatsiya → distributsiya → konsolidatsiya",
+        "Konsolidatsiya → distributsiya → manipulyatsiya"
+      ],
+      "explanation": "Avval bozor konsolidatsiyada (flat) turadi, so‘ng yolg‘on harakat — manipulyatsiya bo‘ladi, undan keyin asosiy yo‘nalishdagi harakat — distributsiya boshlanadi. Shuning uchun birinchi chiqishga shoshilib kirish xavfli bo‘lishi mumkin."
+    },
+    {
+      "lesson": 6,
+      "source": "6-dars ≈07:50–11:50, nutq: «take profit topish masalasi … Fibonacci … profit topishning … Fibonacci tortamiz»",
+      "prompt": "6-darsda Fibonacci vositasi asosan qaysi maqsadda ishlatildi?",
+      "answer": "Yorib o‘tishdan keyin take profit darajalarini topish uchun",
+      "wrong": [
+        "Brokerni tanlash va savdo hisobining turini aniqlash uchun",
+        "Spred va komissiya miqdorini oldindan hisoblash uchun",
+        "Iqtisodiy yangiliklar chiqadigan vaqtni aniqlash uchun"
+      ],
+      "explanation": "Darsda daraja yorib o‘tilib, narx ko‘tarilganidan keyin take profitni qayerga qo‘yish masalasi Fibonacci yordamida hal qilindi: Fibonacci harakatga tortilib, uning darajalari maqsad sifatida ishlatildi."
+    },
+    {
+      "lesson": 7,
+      "source": "7-dars ≈12:10–14:00, nutq: «uchta yulduzcha», ekranda Investing.com kalendarining muhimlik yulduzchalari va Actual / Forecast / Previous ustunlari",
+      "prompt": "Iqtisodiy kalendarda yangilikning muhimlik darajasi qanday ko‘rsatiladi?",
+      "answer": "Yulduzchalar bilan — uch yulduzcha eng muhim yangilikni bildiradi",
+      "wrong": [
+        "Shrift rangi bilan — qizil rangdagi yangilik har doim narxni tushiradi",
+        "Yangilik matnining uzunligi bilan — uzun matn muhimroq",
+        "Muhimlik ko‘rsatilmaydi, barcha yangiliklar bir xil ta’sir qiladi"
+      ],
+      "explanation": "Investing.com kalendarida har bir yangilikning muhimligi yulduzchalar bilan belgilanadi; darsda uch yulduzchali yangiliklarga alohida e’tibor berish kerakligi aytildi. Kalendarda Actual (haqiqiy), Forecast (prognoz) va Previous (oldingi) ko‘rsatkichlar ham bor."
+    },
+    {
+      "lesson": 7,
+      "source": "7-dars ≈23:00–23:55, nutq: «kun bo‘yi qarshi tomonga ketishi mumkin … savdoga puxta kirishi kerak … take profit hammasini o‘z o‘rnida qo‘yish kerak»",
+      "prompt": "7-darsga ko‘ra, yangilikka qarab savdo qilishda nimani yodda tutish kerak?",
+      "answer": "Bozor kutilganga qarshi ketishi mumkin — stop loss va take profit bilan puxta kirish kerak",
+      "wrong": [
+        "Yangilik chiqishi bilan narx har doim prognoz tomonga ketadi, shuning uchun stop loss shart emas",
+        "Uch yulduzchali yangilikda kafolatlangan foyda bor — hajmni oshirish kerak",
+        "Yangilik vaqtida bozor yopiq bo‘ladi, shuning uchun savdo qilib bo‘lmaydi"
+      ],
+      "explanation": "Darsda yangilik bo‘yicha savdoning xavfli tomoni aytildi: kutilgan tahlilga qaramay narx kun bo‘yi qarshi tomonga ketishi mumkin. Shuning uchun savdoga puxta kirish, stop loss va take profitni o‘z joyiga qo‘yish kerak."
+    },
+    {
+      "lesson": 8,
+      "source": "8-dars ≈22:30, ekrandagi yozuv: «(2-3) Savdosi: 0-1 → FIBO → 0.618 (kirish zona); Tp: 1-2 → FIBO → 1, 1.618, 2.618»",
+      "prompt": "8-darsdagi «2–3 savdosi»da kirish zonasi qanday aniqlanadi?",
+      "answer": "0–1 to‘lqiniga Fibonacci tortiladi, 0.618 darajasi kirish zonasi bo‘ladi",
+      "wrong": [
+        "1–2 to‘lqiniga Fibonacci tortilib, 2.618 darajasida kiriladi",
+        "RSI 70 dan oshgan zahoti, to‘lqinlarga qaramasdan kiriladi",
+        "Kunlik shamning ochilish narxida, Fibonacci’siz kiriladi"
+      ],
+      "explanation": "Darsdagi qoida: 0–1 to‘lqiniga Fibonacci tortiladi va 0.618 darajasi kirish zonasi bo‘ladi. Bu 2-to‘lqindagi qaytishda trend yo‘nalishida kirish imkonini beradi."
+    },
+    {
+      "lesson": 8,
+      "source": "8-dars ≈22:30, ekrandagi yozuv: «Tp: 1-2 → FIBO → 1, 1.618, 2.618»",
+      "prompt": "«2–3 savdosi»da take profit maqsadlari qayerda belgilanadi?",
+      "answer": "1–2 to‘lqiniga tortilgan Fibonacci’ning 1; 1.618 va 2.618 darajalarida",
+      "wrong": [
+        "0–1 to‘lqiniga tortilgan Fibonacci’ning 0.236 va 0.382 darajalarida",
+        "Faqat bitim ochilgan narxda, foyda bosqichma-bosqich olinmaydi",
+        "Stop loss bilan bir xil darajada, ya’ni 0.786 da"
+      ],
+      "explanation": "Ekrandagi qoida bo‘yicha maqsadlar 1–2 to‘lqiniga tortilgan Fibonacci’ning 1; 1.618 va 2.618 darajalarida bosqichma-bosqich belgilanadi."
+    },
+    {
+      "lesson": 9,
+      "source": "9-dars ≈10:15–12:00, nutq: likvidlik maksimumlar ustida; «bozor likvidlik yechilmaguncha savdoga kirmaslik kerak»; ekranda teng cho‘qqilar ustida «Liquidity»",
+      "prompt": "9-darsga ko‘ra, likvidlik hali olinmagan (yechilmagan) bo‘lsa, nima qilish tavsiya etildi?",
+      "answer": "Likvidlik olinmaguncha savdoga kirmaslik",
+      "wrong": [
+        "Darhol eng katta hajmda kirish — likvidlik keyin ahamiyatsiz",
+        "Stop lossni olib tashlash, chunki likvidlik uni urib ketadi",
+        "Grafikni yopib, faqat yangiliklarga qarab kirish"
+      ],
+      "explanation": "Bir necha marta tegilgan cho‘qqi va tublar ortida stop buyurtmalar — likvidlik to‘planadi. Narx ko‘pincha avval shu likvidlikni olib o‘tadi, shuning uchun darsda likvidlik yechilmaguncha savdoga shoshilmaslik tavsiya etildi."
+    },
+    {
+      "lesson": 9,
+      "source": "9-dars ≈48:45, nutq: «qachon buzilgan — tanasi bilan buzib o‘tgan, tanasi bilan buzmasa buzilgan hisoblanmaydi»",
+      "prompt": "9-darsga ko‘ra, daraja qachon buzilgan hisoblanadi?",
+      "answer": "Sham tanasi bilan daraja ortida yopilganda",
+      "wrong": [
+        "Shamning soyasi darajaga tegishi yoki undan o‘tishi bilan",
+        "Narx darajaga bir necha pips yaqinlashishi bilan",
+        "Daraja chizilganidan bir soat o‘tgach, narxdan qat’i nazar"
+      ],
+      "explanation": "Darsda daraja faqat sham tanasi bilan buzib o‘tilganda buzilgan hisoblanishi aytildi; tanasi bilan buzmasa (faqat soyasi o‘tsa), daraja buzilmagan hisoblanadi."
+    },
+    {
+      "lesson": 10,
+      "source": "10-dars ≈08:50–10:15, nutq: «bozor … balansni qoplagandan keyin … order blokdan reaksiya oladi»; ≈31:30 «bir marta ishlatamiz»",
+      "prompt": "10-darsga ko‘ra, narx order blok hududiga qaytib kelganda nima kutiladi?",
+      "answer": "Bo‘shliqni to‘ldirib, order blokdan reaksiya berishi",
+      "wrong": [
+        "Narx order blokni albatta yorib o‘tib, qaytmasdan ketishi",
+        "Bozorning to‘xtab qolishi va savdo vaqtincha yopilishi",
+        "Spredning nolga tushishi va komissiya olinmasligi"
+      ],
+      "explanation": "Order blok — kuchli impuls boshlangan hudud. Darsda narx keyinchalik shu hududga qaytib, qoldirilgan bo‘shliqni qoplagach order blokdan reaksiya olishi ko‘rsatildi; bir marta ishlatilgan order blokdan qayta foydalanilmaydi."
+    },
+    {
+      "lesson": 10,
+      "source": "10-dars ≈24:50–30:00, nutq: «struktura buzilishi, xarakterini o‘zgarishi»; grafikda BOS va CHoCH belgilari",
+      "prompt": "Bozor strukturasida BOS va CHoCH qisqartmalari nimani bildiradi?",
+      "answer": "BOS — struktura buzilishi, CHoCH — xarakter o‘zgarishi",
+      "wrong": [
+        "BOS — sotib olish signali, CHoCH — sotish signali",
+        "BOS — broker xizmati, CHoCH — bitim uchun olinadigan komissiya",
+        "Ikkalasi ham RSI kabi indikatorlarning qisqa nomi"
+      ],
+      "explanation": "Darsda BOS (Break of Structure) — struktura buzilishi, CHoCH (Change of Character) — bozor xarakterining o‘zgarishi sifatida ko‘rsatildi. Ular bozor strukturasini o‘qishda ishlatiladi."
+    },
+    {
+      "lesson": 11,
+      "source": "11-dars ≈00:00–01:00 va ≈17:30–18:30, ekranda Investing.com Economic Calendar va Forex Factory Calendar",
+      "prompt": "11-darsda iqtisodiy yangiliklarni kuzatish uchun qaysi kalendarlar ko‘rsatildi?",
+      "answer": "Investing.com va Forex Factory",
+      "wrong": [
+        "Faqat TradingView’ning yangiliklar lentasi",
+        "Telegram’dagi signal kanallari",
+        "Brokerning reklama va bonus sahifasi"
+      ],
+      "explanation": "Amaliy darsda haftaning muhim yangiliklari Investing.com va Forex Factory iqtisodiy kalendarlarida topildi va yangilik chiqishidan oldin va keyin narx harakati muhokama qilindi."
+    },
+    {
+      "lesson": 11,
+      "source": "11-dars ≈22:15–24:30, ekranda XAU/USD grafigida «OB» zonasi va Fibonacci darajalari (0.382; 0.5; 0.618)",
+      "prompt": "11-darsdagi XAU/USD amaliy tahlilida qaysi vositalar birgalikda qo‘llandi?",
+      "answer": "Order blok zonasi va Fibonacci darajalari",
+      "wrong": [
+        "Faqat RSI indikatori va uning 70/30 darajalari",
+        "Faqat yangiliklar — grafikka qaralmadi",
+        "Hech qanday vosita ishlatilmadi, faqat taxmin qilindi"
+      ],
+      "explanation": "Grafikda order blok zonasi belgilanib, Fibonacci darajalari bilan birga ko‘rib chiqildi. Bir nechta vosita bir joyda mos kelsa, tahlil kuchliroq bo‘ladi."
+    },
+    {
+      "lesson": 12,
+      "source": "12-dars ≈12:05, nutq: «agar shunaqa ketma-ket uchta kelsa, eng yuqorisidagini olamiz»; ≈01:05 «order blokni ishlatish uchun birinchi uni yaxshilab tushunib olishingiz kerak»",
+      "prompt": "12-darsdagi misolda ketma-ket uchta order blok hosil bo‘lganda qaysi biri ishlatildi?",
+      "answer": "Eng yuqoridagisi",
+      "wrong": [
+        "Eng pastdagisi",
+        "O‘rtadagisi",
+        "Ulardan hech biri"
+      ],
+      "explanation": "Darsdagi qoida bo‘yicha ketma-ket uchta order blok kelsa, eng yuqoridagisi olinadi. Order blokdan foydalanishdan oldin uning qoidalarini yaxshilab tushunib olish kerakligi ham aytildi."
+    },
+    {
+      "lesson": 12,
+      "source": "12-dars ≈15:05, nutq: «likvidlik yechilib … ko‘tarilib ketishi ehtimoli bor»",
+      "prompt": "12-darsga ko‘ra, tublar ostidagi likvidlik olingandan (yechilgandan) keyin narxdan nima kutish mumkin?",
+      "answer": "Yuqoriga reaksiya berib ko‘tarilishi ehtimoli",
+      "wrong": [
+        "Narx har doim pasayishda davom etadi va qaytmaydi",
+        "Narx o‘sha joyda to‘xtab, kun oxirigacha harakatlanmaydi",
+        "Likvidlik narxga hech qanday ta’sir qilmaydi"
+      ],
+      "explanation": "Darsdagi misolda likvidlik yechilgach narx pastdan ko‘tarilib ketishi ehtimoli ko‘rsatildi. Bu faqat ehtimol: tasdiqsiz kirmaslik va stop lossni oldindan belgilash kerak."
+    },
+    {
+      "lesson": 13,
+      "source": "13-dars ≈03:10, nutq: «bir kunda nechta bitim … savdoga kirishga ikki sabab bo‘lmasa, kirmayman»",
+      "prompt": "13-darsda savdoga kirish uchun qanday qoida aytildi?",
+      "answer": "Kamida ikkita sabab (tasdiq) bo‘lmasa, savdoga kirilmaydi",
+      "wrong": [
+        "Har kuni kamida o‘nta bitim ochish kerak, aks holda tajriba oshmaydi",
+        "Bitta signal yetarli — qo‘shimcha tasdiq vaqtni yo‘qotadi",
+        "Boshqalar tavsiya qilgan signal bo‘yicha darhol kirish kerak"
+      ],
+      "explanation": "Darsda savdo intizomi haqida gap borib, savdoga kirish uchun kamida ikkita sabab bo‘lmasa kirmaslik qoidasi aytildi. Bir nechta usulning bir joyda mos kelishi kirishni tasdiqlaydi va ortiqcha bitimlardan saqlaydi."
+    },
+    {
+      "lesson": 13,
+      "source": "13-dars ≈10:00–10:55, nutq: «orqaga otkat beryapti … yana otkat bergan paytda savdoga kiramiz»; ≈20:30–25:00 Fibonacci va trend chizig‘i bilan tasdiq",
+      "prompt": "13-darsda BOS (struktura buzilishi) dan keyin kirish nuqtasi qachon qidirildi?",
+      "answer": "Narx orqaga qaytganda (otkat), Fibonacci va trend chizig‘i bilan tasdiqlanib",
+      "wrong": [
+        "Struktura buzilgan zahoti, narx qaytishini kutmasdan va tasdiqsiz",
+        "Faqat bir hafta o‘tgandan keyin, narx qayerda bo‘lishidan qat’i nazar",
+        "BOS’dan keyin savdo qilinmaydi — struktura buzilishi har doim yomon belgi"
+      ],
+      "explanation": "Struktura buzilgandan keyin narx orqaga qaytganda (otkat) kirish nuqtasi qidiriladi; darsda kirish Fibonacci darajalari va trend chizig‘ining buzilishi bilan tasdiqlandi."
+    },
+    {
+      "lesson": 14,
+      "source": "14-dars ≈10:20, nutq: «birinchi o‘rinda buy-side va sell-side likvidlarni topib olishimiz kerak»",
+      "prompt": "14-darsga ko‘ra, Fibonacci bilan ishlashdan oldin grafikda birinchi navbatda nima belgilanadi?",
+      "answer": "Buy-side va sell-side likvidlik (BSL va SSL)",
+      "wrong": [
+        "RSI indikatori va uning 70/30 darajalari",
+        "Spred, komissiya va lot hajmi",
+        "Savdo sessiyalarining ochilish vaqtlari"
+      ],
+      "explanation": "Darsda birinchi o‘rinda buy-side (BSL) va sell-side (SSL) likvidlik darajalarini topib olish kerakligi aytildi; Fibonacci bilan ishlash shundan keyin boshlanadi."
+    },
+    {
+      "lesson": 14,
+      "source": "14-dars ≈20:00–20:45, ekranda GBP/USD 1h grafigida «BSL» yuqoridagi, «SSL» pastdagi darajada",
+      "prompt": "Grafikda BSL (buy-side likvidlik) odatda qayerda joylashadi?",
+      "answer": "Cho‘qqilar (maksimumlar) ustida",
+      "wrong": [
+        "Tublar (minimumlar) ostida",
+        "Grafikning aynan o‘rtasida, o‘rtacha narxda",
+        "Faqat yangilik chiqqan shamning ichida"
+      ],
+      "explanation": "BSL — cho‘qqilar ustidagi likvidlik, SSL — tublar ostidagi likvidlik. 14-darsdagi GBP/USD misolida BSL yuqoridagi, SSL esa pastdagi darajada belgilangan."
+    },
+    {
+      "lesson": 15,
+      "source": "15-dars ≈23:35, nutq: «zonalarida yechgan paytda bitta kichkina taymga o‘tib tasdiq bilan savdoga kirdi»",
+      "prompt": "15-darsda narx zonaga yetib kelgach, savdoga kirishdan oldin tasdiq qayerda qidirildi?",
+      "answer": "Kichik taymfreymga o‘tib",
+      "wrong": [
+        "Faqat oylik grafikda, kichik taymfreymga o‘tmasdan",
+        "Iqtisodiy kalendarda, grafikka qaramasdan",
+        "Tasdiq qidirilmadi — narx zonaga tegishi bilan kirildi"
+      ],
+      "explanation": "Darsda zona ishlagach kichik taymfreymga o‘tib, u yerda tasdiq olingandan keyin savdoga kirish ko‘rsatildi."
+    },
+    {
+      "lesson": 15,
+      "source": "15-dars ≈19:20, nutq: «zona tasdiqlanganidan keyingina savdoga kirish»",
+      "prompt": "15-darsga ko‘ra, narx zonaga yetib kelishi bilan darhol savdoga kirish to‘g‘rimi?",
+      "answer": "Yo‘q — zona tasdiqlanganidan keyingina savdoga kiriladi",
+      "wrong": [
+        "Ha — zona har doim ishlaydi, tasdiq kutish shart emas",
+        "Ha — faqat lot hajmini oshirib kirish kerak",
+        "Yo‘q — zonalar umuman ishlatilmaydi, faqat yangilikka qaraladi"
+      ],
+      "explanation": "Darsda zona tasdiqlanganidan keyingina savdoga kirish kerakligi ta’kidlandi. Tasdiqsiz kirish narx zonani yorib o‘tgan holatlarda ortiqcha zararga olib kelishi mumkin."
+    }
+  ]
+}

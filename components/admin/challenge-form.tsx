@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2Icon, SaveIcon } from "lucide-react";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { saveChallenge } from "@/lib/actions/admin/challenges";
-import { CHALLENGE_TYPE_LABELS } from "@/lib/constants";
+import { CHALLENGE_TYPE_LABELS, EXPERIENCE_LABELS } from "@/lib/constants";
 import { challengeSchema } from "@/lib/validations/admin";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -17,10 +18,11 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ListEditor } from "./list-editor";
+import { UploadField } from "./upload-field";
 
 type Values = z.input<typeof challengeSchema>;
 
-export function ChallengeForm({ challenge, lockType }: { challenge?: Values & { id: string }; lockType?: boolean }) {
+export function ChallengeForm({ challenge, lockType, coverUrl }: { challenge?: Values & { id: string }; lockType?: boolean; coverUrl?: string | null }) {
   const router = useRouter();
   const form = useForm<Values>({
     resolver: zodResolver(challengeSchema),
@@ -38,8 +40,16 @@ export function ChallengeForm({ challenge, lockType }: { challenge?: Values & { 
       passingScore: null,
       allowAttachment: false,
       showLeaderboard: true,
+      coverKey: null,
+      level: null,
+      isFree: false,
+      timeLimitMinutes: null,
+      xpPerCorrect: 0,
     },
   });
+  const [preview, setPreview] = React.useState<string | null>(coverUrl ?? null);
+  const type = useWatch({ control: form.control, name: "type" });
+  const coverKey = useWatch({ control: form.control, name: "coverKey" });
 
   async function onSubmit(values: Values) {
     const res = await saveChallenge(challenge?.id ?? null, {
@@ -102,6 +112,58 @@ export function ChallengeForm({ challenge, lockType }: { challenge?: Values & { 
               <Input type="number" min={0} value={field.value == null ? "" : String(field.value)} onChange={(e) => field.onChange(e.target.value === "" ? null : Number(e.target.value))} placeholder="ixtiyoriy" />
             </FormControl><FormMessage /></FormItem>
           )} />
+        </div>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_320px]">
+          <div className="grid content-start gap-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+              <FormField control={form.control} name="level" render={({ field }) => (
+                <FormItem><FormLabel>Daraja</FormLabel><FormControl>
+                  <NativeSelect value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value === "" ? null : e.target.value)} data-testid="challenge-level">
+                    <option value="">Ko‘rsatilmaydi</option>
+                    {Object.entries(EXPERIENCE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </NativeSelect>
+                </FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="timeLimitMinutes" render={({ field }) => (
+                <FormItem><FormLabel>Vaqt (daqiqa)</FormLabel><FormControl>
+                  <Input type="number" min={1} max={240} disabled={type !== "QUIZ"} value={field.value == null ? "" : String(field.value)} onChange={(e) => field.onChange(e.target.value === "" ? null : Number(e.target.value))} placeholder="vaqtsiz" data-testid="challenge-time" />
+                </FormControl><FormDescription>Bilim testi uchun: server taymeri, tasodifiy tartib, avtomatik saqlash.</FormDescription><FormMessage /></FormItem>
+              )} />
+              <FormField control={form.control} name="xpPerCorrect" render={({ field }) => (
+                <FormItem><FormLabel>XP (har bir to‘g‘ri javob)</FormLabel><FormControl>
+                  <Input type="number" min={0} max={1000} {...field} value={String(field.value ?? 0)} data-testid="challenge-xp" />
+                </FormControl><FormDescription>XP faqat o‘tgan natija uchun, bir marta beriladi.</FormDescription><FormMessage /></FormItem>
+              )} />
+            </div>
+            <FormField control={form.control} name="isFree" render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-xl border border-border bg-surface px-4 py-3">
+                <div><FormLabel>Bepul</FormLabel><FormDescription>Ro‘yxatdan o‘tgan har bir foydalanuvchi qatnasha oladi (aks holda faqat PRO).</FormDescription></div>
+                <FormControl><Switch checked={field.value} onCheckedChange={field.onChange} data-testid="challenge-free" /></FormControl>
+              </FormItem>
+            )} />
+          </div>
+          <div className="grid content-start gap-3">
+            {preview && (
+              <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border">
+                <Image src={preview} alt="Muqova" fill sizes="320px" className="object-cover" unoptimized />
+              </div>
+            )}
+            <UploadField
+              kind="cover"
+              accept="image/png,image/jpeg,image/webp"
+              label="Muqova (16:9, masalan 1920×1080)"
+              currentLabel={coverKey ? "Muqova mavjud" : null}
+              onUploaded={(f, original) => {
+                form.setValue("coverKey", f.key, { shouldDirty: true });
+                setPreview(URL.createObjectURL(original));
+              }}
+              onClear={() => {
+                form.setValue("coverKey", null, { shouldDirty: true });
+                setPreview(null);
+              }}
+              testId="challenge-cover"
+            />
+          </div>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <FormField control={form.control} name="allowAttachment" render={({ field }) => (

@@ -106,7 +106,7 @@ export async function getMyChallenges(userId: string) {
     prisma.challenge.findMany({
       where: { status: "PUBLISHED", startsAt: { lte: now }, endsAt: { gte: now }, submissions: { none: { userId } } },
       orderBy: { endsAt: "asc" },
-      select: { id: true, slug: true, title: true, type: true, endsAt: true },
+      select: { id: true, slug: true, title: true, type: true, endsAt: true, isFree: true },
     }),
     prisma.challengeSubmission.findMany({
       where: { userId },
@@ -117,7 +117,7 @@ export async function getMyChallenges(userId: string) {
         score: true,
         submittedAt: true,
         result: { select: { rank: true, outcome: true } },
-        challenge: { select: { slug: true, title: true, type: true, status: true, startsAt: true, endsAt: true, maxScore: true } },
+        challenge: { select: { slug: true, title: true, type: true, status: true, startsAt: true, endsAt: true, maxScore: true, timeLimitMinutes: true } },
       },
     }),
     prisma.userAchievement.findMany({
@@ -126,12 +126,16 @@ export async function getMyChallenges(userId: string) {
       select: { awardedAt: true, achievement: { select: { code: true, title: true, description: true, icon: true } } },
     }),
   ]);
-  const allAchievements = await prisma.achievement.findMany({ orderBy: { createdAt: "asc" }, select: { code: true, title: true, description: true, icon: true } });
+  const [allAchievements, xp] = await Promise.all([
+    prisma.achievement.findMany({ orderBy: { createdAt: "asc" }, select: { code: true, title: true, description: true, icon: true } }),
+    prisma.xpAward.aggregate({ where: { userId }, _sum: { amount: true } }),
+  ]);
   return {
     available,
     participated: submissions.filter((s) => challengePhase(s.challenge, now) !== "RESULTS"),
     completed: submissions.filter((s) => challengePhase(s.challenge, now) === "RESULTS"),
     earned: achievements,
     allAchievements,
+    xpTotal: xp._sum.amount ?? 0,
   };
 }

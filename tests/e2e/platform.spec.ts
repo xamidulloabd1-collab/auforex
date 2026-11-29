@@ -166,7 +166,7 @@ test.describe.serial("AU Forex Academy — QA scenarios", () => {
     await page.getByTestId("challenge-start").fill("2026-01-01T00:00");
     await page.getByTestId("challenge-end").fill("2030-01-01T00:00");
     await page.getByTestId("challenge-save").click();
-    await page.waitForURL(/\/super-admin\/challenges\/[a-z0-9]+$/);
+    await page.waitForURL(/\/super-admin\/challenges\/(?!new$)[a-z0-9]+$/);
     challengeId = page.url().split("/").pop()!;
 
     await page.getByTestId("add-question").click();

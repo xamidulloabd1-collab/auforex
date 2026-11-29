@@ -90,6 +90,12 @@ enum ResultOutcome {
   WINNER
 }
 
+/// How a timed quiz attempt ended.
+enum AttemptFinish {
+  SUBMITTED
+  TIMEOUT
+}
+
 // ─────────────────────────────────────────────────────────────
 // Identity & authentication (Better Auth compatible)
 // ─────────────────────────────────────────────────────────────
@@ -107,21 +113,23 @@ model User {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  sessions              Session[]
-  accounts              Account[]
-  profile               Profile?
-  subscription          Subscription?        @relation("SubscriptionOwner")
-  grantedSubscriptions  Subscription[]       @relation("SubscriptionGrantedBy")
-  lessonProgress        LessonProgress[]
-  readingProgress       ReadingProgress[]
-  submissions           ChallengeSubmission[] @relation("SubmissionAuthor")
-  reviewedSubmissions   ChallengeSubmission[] @relation("SubmissionReviewer")
-  challengeResults      ChallengeResult[]
-  achievements          UserAchievement[]
-  auditLogs             AdminAuditLog[]      @relation("AuditActor")
-  createdChallenges     Challenge[]          @relation("ChallengeCreator")
-  proRequests           ProRequest[]         @relation("ProRequestOwner")
-  handledProRequests    ProRequest[]         @relation("ProRequestHandler")
+  sessions             Session[]
+  accounts             Account[]
+  profile              Profile?
+  subscription         Subscription?         @relation("SubscriptionOwner")
+  grantedSubscriptions Subscription[]        @relation("SubscriptionGrantedBy")
+  lessonProgress       LessonProgress[]
+  readingProgress      ReadingProgress[]
+  submissions          ChallengeSubmission[] @relation("SubmissionAuthor")
+  reviewedSubmissions  ChallengeSubmission[] @relation("SubmissionReviewer")
+  challengeResults     ChallengeResult[]
+  challengeAttempts    ChallengeAttempt[]
+  xpAwards             XpAward[]
+  achievements         UserAchievement[]
+  auditLogs            AdminAuditLog[]       @relation("AuditActor")
+  createdChallenges    Challenge[]           @relation("ChallengeCreator")
+  proRequests          ProRequest[]          @relation("ProRequestOwner")
+  handledProRequests   ProRequest[]          @relation("ProRequestHandler")
 
   @@index([role])
   @@index([createdAt])
@@ -221,8 +229,8 @@ model Subscription {
   user      User  @relation("SubscriptionOwner", fields: [userId], references: [id], onDelete: Cascade)
   grantedBy User? @relation("SubscriptionGrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
 
-  @@index([status, expiresAt])
   @@unique([provider, providerReference])
+  @@index([status, expiresAt])
 }
 
 /// "PRO sotib olish" click: the user is sent to the founder's Telegram and the
@@ -292,35 +300,36 @@ model Course {
 }
 
 model Lesson {
-  id              String      @id @default(cuid())
+  id              String           @id @default(cuid())
   courseId        String
   /// Topic shown with the number, e.g. "Texnik tahlil — 5-dars" (COURSE-kind category).
   categoryId      String?
-  slug            String      @unique
+  slug            String           @unique
   title           String
-  description     String?     @db.Text
+  description     String?          @db.Text
   /// Lesson number inside the course ("5-dars"); unique per course, entered by the admin.
-  order           Int         @default(0)
+  order           Int              @default(0)
   level           ExperienceLevel?
   /// Free lessons are open to every signed-in user; the rest need PRO.
-  isFree          Boolean     @default(false)
+  isFree          Boolean          @default(false)
   durationSeconds Int?
-  videoSource     VideoSource @default(UPLOAD)
+  videoSource     VideoSource      @default(UPLOAD)
   /// Storage key of an uploaded video (private). Never sent to the client.
-  videoKey        String?     @unique
+  videoKey        String?          @unique
   videoMime       String?
   videoSize       BigInt?
   /// Embed URL for externally hosted video (allow-listed hosts only).
   embedUrl        String?
   thumbnailKey    String?
-  isPublished     Boolean     @default(false)
+  isPublished     Boolean          @default(false)
   publishedAt     DateTime?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
-  course   Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  category Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  progress LessonProgress[]
+  course             Course              @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  category           Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  progress           LessonProgress[]
+  challengeQuestions ChallengeQuestion[]
 
   @@unique([courseId, order])
   @@index([categoryId])
@@ -397,32 +406,43 @@ model ReadingProgress {
 // ─────────────────────────────────────────────────────────────
 
 model Challenge {
-  id                 String          @id @default(cuid())
-  slug               String          @unique
+  id                 String           @id @default(cuid())
+  slug               String           @unique
   title              String
-  summary            String          @db.VarChar(300)
-  description        String          @db.Text
+  summary            String           @db.VarChar(300)
+  description        String           @db.Text
   type               ChallengeType
-  status             ChallengeStatus @default(DRAFT)
+  status             ChallengeStatus  @default(DRAFT)
   objectives         String[]
   requirements       String[]
   startsAt           DateTime
   endsAt             DateTime
-  maxScore           Int             @default(100)
+  maxScore           Int              @default(100)
   passingScore       Int?
-  allowAttachment    Boolean         @default(false)
-  showLeaderboard    Boolean         @default(true)
+  allowAttachment    Boolean          @default(false)
+  showLeaderboard    Boolean          @default(true)
+  /// Cover image (public `covers` key or a bundled asset), shown on the card and the challenge page.
+  coverKey           String?
+  level              ExperienceLevel?
+  /// Free challenges are open to every signed-in user; the others need PRO.
+  isFree             Boolean          @default(false)
+  /// Timed quiz: minutes per attempt, enforced by the server. null = classic quiz (one submission, no timer).
+  timeLimitMinutes   Int?
+  /// XP for each correct answer of a passed timed attempt; awarded once per user (see XpAward).
+  xpPerCorrect       Int              @default(0)
   createdById        String?
   resultsPublishedAt DateTime?
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
-  createdBy   User?                 @relation("ChallengeCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  questions   ChallengeQuestion[]
-  submissions ChallengeSubmission[]
-  results     ChallengeResult[]
-  rewards     Reward[]
+  createdBy    User?                 @relation("ChallengeCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  questions    ChallengeQuestion[]
+  submissions  ChallengeSubmission[]
+  results      ChallengeResult[]
+  rewards      Reward[]
   achievements UserAchievement[]
+  attempts     ChallengeAttempt[]
+  xpAwards     XpAward[]
 
   @@index([status, startsAt])
 }
@@ -437,12 +457,16 @@ model ChallengeQuestion {
   correctIndex Int
   explanation  String?  @db.Text
   points       Int      @default(1)
+  /// The video lesson the question is based on (linked on the results page for review).
+  lessonId     String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  lesson    Lesson?   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
 
   @@index([challengeId, order])
+  @@index([lessonId])
 }
 
 model ChallengeSubmission {
@@ -494,6 +518,56 @@ model ChallengeResult {
   @@index([challengeId, rank])
 }
 
+/// One run of a timed quiz. The server keeps the clock (expiresAt), the question and option order and
+/// the answers; the browser only sees the prompts and the shuffled options of its own attempt.
+model ChallengeAttempt {
+  id           String         @id @default(cuid())
+  challengeId  String
+  userId       String
+  /// 1, 2, 3… per user and challenge
+  number       Int
+  /// Shown order: [{ "q": questionId, "o": [original option index for each shown position] }]
+  layout       Json
+  /// Saved answers: { [questionId]: original option index }
+  answers      Json           @default("{}")
+  startedAt    DateTime       @default(now())
+  expiresAt    DateTime
+  finishedAt   DateTime?
+  finishReason AttemptFinish?
+  correctCount Int?
+  totalCount   Int?
+  /// Percent of correct answers (0–100)
+  score        Int?
+  passed       Boolean?
+  xpAwarded    Int            @default(0)
+  updatedAt    DateTime       @updatedAt
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  xpAward   XpAward?
+
+  @@unique([challengeId, userId, number])
+  @@index([userId, startedAt])
+  @@index([challengeId, finishedAt])
+}
+
+/// XP ledger: at most one award per user and challenge — the unique key makes a repeat award impossible.
+model XpAward {
+  id          String   @id @default(cuid())
+  userId      String
+  challengeId String
+  attemptId   String   @unique
+  amount      Int
+  createdAt   DateTime @default(now())
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge Challenge        @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  attempt   ChallengeAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, challengeId])
+  @@index([userId])
+}
+
 /// Rewards are shown to users only when an admin has published them.
 model Reward {
   id          String   @id @default(cuid())
@@ -527,11 +601,11 @@ model Achievement {
 }
 
 model UserAchievement {
-  id            String     @id @default(cuid())
+  id            String   @id @default(cuid())
   userId        String
   achievementId String
   challengeId   String?
-  awardedAt     DateTime   @default(now())
+  awardedAt     DateTime @default(now())
 
   user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)

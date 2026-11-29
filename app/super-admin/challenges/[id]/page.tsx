@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db/prisma";
 import { deleteChallenge, deleteReward, publishResults, setChallengeStatus } from "@/lib/actions/admin/challenges";
 import { CHALLENGE_STATUS_LABELS } from "@/lib/constants";
 import { toDateTimeLocalValue } from "@/lib/utils";
+import { publicMediaUrl } from "@/lib/storage/keys";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AdminTitle } from "@/components/admin/admin-title";
@@ -22,12 +23,19 @@ export default async function EditChallengePage({ params }: PageProps<"/super-ad
     include: {
       questions: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
       rewards: { orderBy: [{ order: "asc" }, { createdAt: "asc" }] },
-      _count: { select: { submissions: true } },
+      _count: { select: { submissions: true, attempts: true } },
     },
   });
   if (!c) notFound();
-  const pending = await prisma.challengeSubmission.count({ where: { challengeId: id, status: "PENDING" } });
-  const hasSubs = c._count.submissions > 0;
+  const [pending, lessons] = await Promise.all([
+    prisma.challengeSubmission.count({ where: { challengeId: id, status: "PENDING" } }),
+    prisma.lesson.findMany({
+      orderBy: [{ course: { order: "asc" } }, { order: "asc" }],
+      select: { id: true, order: true, title: true, course: { select: { title: true } } },
+      take: 500,
+    }),
+  ]);
+  const hasSubs = c._count.submissions > 0 || c._count.attempts > 0;
 
   return (
     <>
@@ -41,7 +49,8 @@ export default async function EditChallengePage({ params }: PageProps<"/super-ad
             <Badge variant={c.status === "PUBLISHED" ? "success" : "secondary"} data-testid="challenge-status">
               {CHALLENGE_STATUS_LABELS[c.status]}
             </Badge>
-            {c._count.submissions} ta topshiriq{pending ? ` · ${pending} ta baholanmagan` : ""}
+            {c.timeLimitMinutes ? `${c._count.attempts} ta urinish · ${c._count.submissions} ta ishtirokchi` : `${c._count.submissions} ta topshiriq`}
+            {pending ? ` · ${pending} ta baholanmagan` : ""}
           </span>
         }
         actions={
@@ -52,11 +61,16 @@ export default async function EditChallengePage({ params }: PageProps<"/super-ad
               </Link>
             </Button>
             <Button asChild variant="secondary" size="sm">
-              <Link href={`/super-admin/challenges/${c.id}/submissions`}>Topshiriqlar</Link>
+              <Link href={`/super-admin/challenges/${c.id}/submissions`}>{c.timeLimitMinutes ? "Natijalar" : "Topshiriqlar"}</Link>
             </Button>
             {c.status === "DRAFT" && (
               <ConfirmAction action={async () => { "use server"; return setChallengeStatus(c.id, "PUBLISHED"); }} title="Challenge e’lon qilinsinmi?" description="PRO foydalanuvchilar uni ko‘radi va muddat ichida qatnasha oladi." confirmLabel="E’lon qilish" destructive={false} variant="default" testId="publish-challenge">
                 E’lon qilish
+              </ConfirmAction>
+            )}
+            {c.status === "CLOSED" && (
+              <ConfirmAction action={async () => { "use server"; return setChallengeStatus(c.id, "PUBLISHED"); }} title="Challenge qayta faollashtirilsinmi?" description="Muddat ichida yana qatnashish mumkin bo‘ladi." confirmLabel="Faollashtirish" destructive={false} variant="default" testId="reopen-challenge">
+                Qayta faollashtirish
               </ConfirmAction>
             )}
             {c.status === "PUBLISHED" && (
@@ -81,6 +95,7 @@ export default async function EditChallengePage({ params }: PageProps<"/super-ad
       <div className="grid gap-10">
         <ChallengeForm
           lockType={hasSubs}
+          coverUrl={publicMediaUrl(c.coverKey)}
           challenge={{
             id: c.id,
             title: c.title,
@@ -96,6 +111,11 @@ export default async function EditChallengePage({ params }: PageProps<"/super-ad
             passingScore: c.passingScore,
             allowAttachment: c.allowAttachment,
             showLeaderboard: c.showLeaderboard,
+            coverKey: c.coverKey,
+            level: c.level,
+            isFree: c.isFree,
+            timeLimitMinutes: c.timeLimitMinutes,
+            xpPerCorrect: c.xpPerCorrect,
           }}
         />
 
@@ -106,8 +126,9 @@ export default async function EditChallengePage({ params }: PageProps<"/super-ad
             </h2>
             <QuestionsEditor
               challengeId={c.id}
-              locked={hasSubs}
-              initial={c.questions.map((q) => ({ prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation ?? "", points: q.points }))}
+              started={hasSubs}
+              lessons={lessons.map((l) => ({ id: l.id, label: `${l.order}-dars · ${l.title.slice(0, 60)}${lessons.some((o) => o.course.title !== l.course.title) ? ` (${l.course.title})` : ""}` }))}
+              initial={c.questions.map((q) => ({ id: q.id, prompt: q.prompt, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation ?? "", points: q.points, lessonId: q.lessonId ?? "" }))}
             />
           </section>
         )}

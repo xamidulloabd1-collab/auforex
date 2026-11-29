@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { assertSameOrigin, handleRouteError, jsonError } from "@/lib/api";
 import { assertUser } from "@/lib/auth/session";
 import { awardAchievement } from "@/lib/achievements";
+import { canTakeChallenge, isTimedQuiz } from "@/lib/challenges/attempts";
 import { prisma } from "@/lib/db/prisma";
 import { challengePhase } from "@/lib/data/challenges";
 import { rateLimit } from "@/lib/rate-limit";
@@ -18,7 +19,6 @@ export async function POST(request: Request, ctx: RouteContext<"/api/challenges/
   try {
     assertSameOrigin(request);
     const viewer = await assertUser();
-    if (!viewer.hasPremium) return jsonError(403, "Challenge’da qatnashish uchun PRO obuna kerak");
     rateLimit(`submission:${viewer.id}`, 10, 60_000);
 
     const { id } = await ctx.params;
@@ -27,6 +27,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/challenges/
       select: {
         id: true,
         type: true,
+        isFree: true,
+        timeLimitMinutes: true,
         status: true,
         startsAt: true,
         endsAt: true,
@@ -36,6 +38,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/challenges/
       },
     });
     if (!challenge || challenge.status === "DRAFT") return jsonError(404, "Challenge topilmadi");
+    if (!canTakeChallenge(challenge, viewer)) return jsonError(403, "Challenge’da qatnashish uchun PRO obuna kerak");
+    // Timed quizzes are taken only through an attempt (server clock, shuffled order, saved answers).
+    if (isTimedQuiz(challenge)) return jsonError(409, "Bu vaqtli test — uni challenge sahifasidagi «Testni boshlash» tugmasi orqali ishlang");
     if (challengePhase(challenge) !== "OPEN") return jsonError(409, "Bu challenge hozir topshiriq qabul qilmaydi");
 
     const existing = await prisma.challengeSubmission.findUnique({

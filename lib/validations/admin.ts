@@ -80,16 +80,27 @@ export const challengeSchema = z
     passingScore: z.coerce.number().int().min(0).max(1000).nullable(),
     allowAttachment: z.boolean(),
     showLeaderboard: z.boolean(),
+    coverKey: z.string().max(200).nullable().default(null),
+    level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).nullable().default(null),
+    isFree: z.boolean().default(false),
+    /** Timed quiz: minutes per attempt (null = classic quiz without a timer). */
+    timeLimitMinutes: z.coerce.number().int().min(1, "Kamida 1 daqiqa").max(240, "Ko‘pi bilan 240 daqiqa").nullable().default(null),
+    xpPerCorrect: z.coerce.number().int().min(0).max(1000).default(0),
   })
-  .refine((v) => v.passingScore == null || v.passingScore <= v.maxScore, { path: ["passingScore"], message: "O‘tish bali maksimal balldan oshmasin" });
+  .refine((v) => v.passingScore == null || v.passingScore <= v.maxScore, { path: ["passingScore"], message: "O‘tish bali maksimal balldan oshmasin" })
+  .refine((v) => v.timeLimitMinutes == null || v.type === "QUIZ", { path: ["timeLimitMinutes"], message: "Vaqt faqat bilim testi uchun" });
 
 export const questionSchema = z
   .object({
+    /** Existing question (kept, so running attempts stay valid); empty for a new one. */
+    id: z.string().trim().max(40).optional().default(""),
     prompt: z.string().trim().min(3).max(2000),
     options: z.array(z.string().trim().min(1, "Variant bo‘sh bo‘lmasin").max(300)).min(2, "Kamida 2 ta variant").max(6),
     correctIndex: z.coerce.number().int().min(0),
     explanation: z.string().trim().max(2000),
     points: z.coerce.number().int().min(1).max(100),
+    /** Video lesson the question is based on (results page links to it). */
+    lessonId: z.string().trim().max(40).optional().default(""),
   })
   .refine((q) => q.correctIndex < q.options.length, { path: ["correctIndex"], message: "To‘g‘ri javobni tanlang" });
 
