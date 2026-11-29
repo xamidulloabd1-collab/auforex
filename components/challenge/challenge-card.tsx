@@ -41,14 +41,13 @@ export function ChallengeCard({ item, linked = true }: { item: Item; linked?: bo
       {item.coverUrl && (
         <div className="relative aspect-video overflow-hidden border-b border-border bg-surface">
           <Image src={item.coverUrl} alt="" fill sizes="(max-width: 768px) 100vw, 420px" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-          {item.isFree && <span className="absolute top-3 left-3 rounded-full bg-success/90 px-2.5 py-0.5 text-[11px] font-semibold text-background">Bepul</span>}
         </div>
       )}
       <div className="flex flex-1 flex-col p-6">
       <div className="flex flex-wrap items-center gap-2">
         <PhaseBadge phase={item.phase} />
         <Badge variant="outline">{CHALLENGE_TYPE_LABELS[item.type]}</Badge>
-        {item.isFree && !item.coverUrl && <Badge variant="success">Bepul</Badge>}
+        {item.isFree && <Badge variant="success">Bepul</Badge>}
       </div>
       <h3 className="mt-4 font-display text-xl font-bold transition-colors group-hover:text-gold-soft">{item.title}</h3>
       <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
