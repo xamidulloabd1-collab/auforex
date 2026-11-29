@@ -29,7 +29,7 @@ export default async function ChallengeListPage() {
         description="Bilim va tahliliy ko‘nikmalaringizni sinovdan o‘tkazing. Barcha challenge’lar ta’limiy: real pul kiritish yoki real savdo talab qilinmaydi."
       />
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
-        {!canParticipate && <ProAccessGate isGuest={!viewer} />}
+        {!canParticipate && items.some((i) => !i.isFree) && <ProAccessGate isGuest={!viewer} />}
 
         {items.length === 0 ? (
           <EmptyState icon={<TrophyIcon />} title="Hozircha challenge e’lon qilinmagan" description="Yangi challenge’lar e’lon qilinganda shu yerda ko‘rinadi." />
@@ -45,7 +45,7 @@ export default async function ChallengeListPage() {
                 <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {list.map((item) => (
                     <li key={item.id}>
-                      <ChallengeCard item={item} linked={canParticipate} />
+                      <ChallengeCard item={item} linked={canParticipate || item.isFree} />
                     </li>
                   ))}
                 </ul>

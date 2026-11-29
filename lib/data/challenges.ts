@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db/prisma";
+import { publicMediaUrl } from "@/lib/storage/keys";
 import { publicDisplayName } from "@/lib/utils";
 
 export type ChallengePhase = "UPCOMING" | "OPEN" | "ENDED" | "RESULTS";
@@ -35,6 +36,11 @@ export async function listChallenges(viewerId: string | null) {
       startsAt: true,
       endsAt: true,
       maxScore: true,
+      coverKey: true,
+      isFree: true,
+      level: true,
+      timeLimitMinutes: true,
+      xpPerCorrect: true,
       _count: { select: { submissions: true, questions: true } },
       rewards: { where: { isPublished: true }, select: { id: true } },
       submissions: viewerId
@@ -53,6 +59,12 @@ export async function listChallenges(viewerId: string | null) {
     startsAt: c.startsAt,
     endsAt: c.endsAt,
     maxScore: c.maxScore,
+    coverUrl: publicMediaUrl(c.coverKey),
+    isFree: c.isFree,
+    level: c.level,
+    timeLimitMinutes: c.timeLimitMinutes,
+    questionCount: c._count.questions,
+    maxXp: c.timeLimitMinutes ? c.xpPerCorrect * c._count.questions : 0,
     participants: c._count.submissions,
     hasRewards: c.rewards.length > 0,
     mySubmission: (c.submissions || [])[0] ?? null,
@@ -80,13 +92,20 @@ export async function getChallengeDetail(slug: string, opts: { viewerId: string 
       allowAttachment: true,
       showLeaderboard: true,
       resultsPublishedAt: true,
-      _count: { select: { submissions: true } },
+      coverKey: true,
+      isFree: true,
+      level: true,
+      timeLimitMinutes: true,
+      xpPerCorrect: true,
+      _count: { select: { submissions: true, questions: true } },
     },
   });
   if (!challenge) return null;
   if (challenge.status === "DRAFT" && !opts.isAdmin) return null;
 
   const phase = challengePhase(challenge);
+  // Free challenges are open to every signed-in user.
+  const canParticipate = opts.canParticipate || (challenge.isFree && Boolean(opts.viewerId));
 
   const [rewards, questions, submission, myResult, leaderboard] = await Promise.all([
     prisma.reward.findMany({
@@ -94,8 +113,9 @@ export async function getChallengeDetail(slug: string, opts: { viewerId: string 
       orderBy: [{ order: "asc" }, { rankFrom: "asc" }],
       select: { id: true, title: true, description: true, eligibility: true, rankFrom: true, rankTo: true },
     }),
-    // Questions (without answers) only for participants who may take part.
-    challenge.type === "QUIZ" && opts.canParticipate
+    // Questions (without answers) only for participants who may take part — and never for timed
+    // quizzes, which are served per attempt in a shuffled order.
+    challenge.type === "QUIZ" && challenge.timeLimitMinutes == null && canParticipate
       ? prisma.challengeQuestion.findMany({
           where: { challengeId: challenge.id },
           orderBy: [{ order: "asc" }, { createdAt: "asc" }],
@@ -137,7 +157,14 @@ export async function getChallengeDetail(slug: string, opts: { viewerId: string 
   ]);
 
   return {
-    challenge: { ...challenge, participants: challenge._count.submissions },
+    canParticipate,
+    challenge: {
+      ...challenge,
+      participants: challenge._count.submissions,
+      questionCount: challenge._count.questions,
+      coverUrl: publicMediaUrl(challenge.coverKey),
+      maxXp: challenge.timeLimitMinutes ? challenge.xpPerCorrect * challenge._count.questions : 0,
+    },
     phase,
     rewards,
     questions,

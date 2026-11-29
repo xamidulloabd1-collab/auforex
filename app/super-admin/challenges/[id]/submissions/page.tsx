@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { SUBMISSION_STATUS_LABELS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/utils";
+import { formatDuration } from "@/lib/challenges/quiz-engine";
 import { Badge } from "@/components/ui/badge";
 import { AdminTitle } from "@/components/admin/admin-title";
 import { ReviewDialog } from "@/components/admin/review-dialog";
@@ -20,6 +21,7 @@ export default async function SubmissionsPage({ params }: PageProps<"/super-admi
       type: true,
       status: true,
       maxScore: true,
+      timeLimitMinutes: true,
       questions: { select: { id: true } },
       submissions: {
         orderBy: [{ status: "asc" }, { submittedAt: "asc" }],
@@ -42,6 +44,97 @@ export default async function SubmissionsPage({ params }: PageProps<"/super-admi
   });
   if (!challenge) notFound();
   const locked = challenge.status === "RESULTS_PUBLISHED";
+
+  if (challenge.timeLimitMinutes) {
+    const attempts = await prisma.challengeAttempt.findMany({
+      where: { challengeId: challenge.id },
+      orderBy: [{ startedAt: "desc" }],
+      take: 500,
+      select: {
+        id: true,
+        number: true,
+        startedAt: true,
+        finishedAt: true,
+        finishReason: true,
+        correctCount: true,
+        totalCount: true,
+        score: true,
+        passed: true,
+        xpAwarded: true,
+        user: { select: { name: true, email: true } },
+      },
+    });
+    const finished = attempts.filter((a) => a.finishedAt);
+    const people = new Set(attempts.map((a) => a.user.email)).size;
+    const passedPeople = new Set(finished.filter((a) => a.passed).map((a) => a.user.email)).size;
+    const avg = finished.length ? Math.round(finished.reduce((s, a) => s + (a.score ?? 0), 0) / finished.length) : 0;
+    const xp = attempts.reduce((s, a) => s + a.xpAwarded, 0);
+    return (
+      <>
+        <Link href={`/super-admin/challenges/${challenge.id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeftIcon className="size-4" /> {challenge.title}
+        </Link>
+        <AdminTitle title="Ishtirokchilar natijalari" description={`${people} ta ishtirokchi · ${attempts.length} ta urinish`} />
+        <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ["Ishtirokchilar", people],
+            ["Muvaffaqiyatli o‘tganlar", passedPeople],
+            ["O‘rtacha natija", `${avg}%`],
+            ["Berilgan XP", xp],
+          ].map(([k, v]) => (
+            <div key={String(k)} className="card-surface px-4 py-3">
+              <dt className="text-xs text-muted-foreground">{k}</dt>
+              <dd className="mt-1 font-mono text-xl font-semibold">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {attempts.length === 0 ? (
+          <p className="text-muted-foreground">Hali urinish yo‘q.</p>
+        ) : (
+          <div className="card-surface overflow-x-auto">
+            <table className="w-full min-w-[760px] text-sm" data-testid="attempts-table">
+              <thead className="border-b border-border text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 font-medium">Ishtirokchi</th>
+                  <th className="px-4 py-3 font-medium">Urinish</th>
+                  <th className="px-4 py-3 font-medium">Boshlangan</th>
+                  <th className="px-4 py-3 font-medium">Vaqt</th>
+                  <th className="px-4 py-3 font-medium">Natija</th>
+                  <th className="px-4 py-3 font-medium">Holat</th>
+                  <th className="px-4 py-3 text-right font-medium">XP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {attempts.map((a) => (
+                  <tr key={a.id} className="border-b border-border last:border-0" data-testid="attempt-row">
+                    <td className="px-4 py-3">
+                      <p className="font-medium">{a.user.name}</p>
+                      <p className="text-xs text-muted-foreground">{a.user.email}</p>
+                    </td>
+                    <td className="px-4 py-3 font-mono">#{a.number}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{formatDateTime(a.startedAt)}</td>
+                    <td className="px-4 py-3 font-mono text-xs">{a.finishedAt ? formatDuration((a.finishedAt.getTime() - a.startedAt.getTime()) / 1000) : "—"}</td>
+                    <td className="px-4 py-3 font-mono">{a.finishedAt ? `${a.correctCount}/${a.totalCount} · ${a.score}%` : "—"}</td>
+                    <td className="px-4 py-3">
+                      {!a.finishedAt ? (
+                        <Badge variant="warning">Davom etmoqda</Badge>
+                      ) : (
+                        <Badge variant={a.passed ? "success" : "secondary"}>
+                          {a.passed ? "O‘tdi" : "O‘tmadi"}
+                          {a.finishReason === "TIMEOUT" ? " · vaqt tugadi" : ""}
+                        </Badge>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono text-gold-soft">{a.xpAwarded || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <>

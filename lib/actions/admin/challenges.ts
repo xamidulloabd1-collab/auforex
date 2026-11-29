@@ -9,7 +9,8 @@ import { prisma } from "@/lib/db/prisma";
 import { fromDateTimeLocalValue } from "@/lib/utils";
 import { challengeSchema, questionsSchema, reviewSchema, rewardSchema } from "@/lib/validations/admin";
 import { actionError, UserFacingError, type ActionResult } from "../result";
-import { nullable, uniqueSlug } from "./helpers";
+import { deleteStoredFile } from "@/lib/storage";
+import { assertStoredKey, nullable, uniqueSlug } from "./helpers";
 
 const idSchema = z.string().min(1).max(40);
 
@@ -28,13 +29,19 @@ export async function saveChallenge(id: string | null, input: z.input<typeof cha
     if (!startsAt || !endsAt) throw new UserFacingError("Sanalar noto‘g‘ri");
     if (endsAt <= startsAt) throw new UserFacingError("Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak");
 
+    const existing = id
+      ? await prisma.challenge.findUnique({ where: { id: idSchema.parse(id) }, select: { type: true, coverKey: true, timeLimitMinutes: true, _count: { select: { submissions: true, attempts: true } } } })
+      : null;
     if (id) {
-      const existing = await prisma.challenge.findUnique({ where: { id: idSchema.parse(id) }, select: { type: true, _count: { select: { submissions: true } } } });
       if (!existing) throw new UserFacingError("Challenge topilmadi");
-      if (existing._count.submissions > 0 && existing.type !== data.type) {
+      if ((existing._count.submissions > 0 || existing._count.attempts > 0) && existing.type !== data.type) {
         throw new UserFacingError("Topshiriqlar mavjud — challenge turini o‘zgartirib bo‘lmaydi");
       }
+      if (existing._count.attempts > 0 && (existing.timeLimitMinutes == null) !== (data.timeLimitMinutes == null)) {
+        throw new UserFacingError("Urinishlar bor — vaqtli testni oddiy testga (yoki aksincha) o‘zgartirib bo‘lmaydi");
+      }
     }
+    if (data.coverKey !== (existing?.coverKey ?? null)) await assertStoredKey(data.coverKey, "covers");
 
     const slug = await uniqueSlug("challenge", data.slug, data.title, id ?? undefined);
     const payload = {
@@ -51,10 +58,16 @@ export async function saveChallenge(id: string | null, input: z.input<typeof cha
       passingScore: data.passingScore,
       allowAttachment: data.allowAttachment,
       showLeaderboard: data.showLeaderboard,
+      coverKey: data.coverKey,
+      level: data.level,
+      isFree: data.isFree,
+      timeLimitMinutes: data.type === "QUIZ" ? data.timeLimitMinutes : null,
+      xpPerCorrect: data.xpPerCorrect,
     };
     const saved = id
       ? await prisma.challenge.update({ where: { id }, data: payload })
       : await prisma.challenge.create({ data: { ...payload, createdById: admin.id } });
+    if (existing?.coverKey && existing.coverKey !== data.coverKey) await deleteStoredFile(existing.coverKey);
     await audit({ actorId: admin.id, action: id ? "challenge.update" : "challenge.create", targetType: "Challenge", targetId: saved.id, summary: data.title });
     revalidateChallenges(saved.slug);
     return { ok: true, data: { id: saved.id }, message: "Challenge saqlandi" };
@@ -69,12 +82,12 @@ export async function setChallengeStatus(id: string, status: "DRAFT" | "PUBLISHE
     z.enum(["DRAFT", "PUBLISHED", "CLOSED"]).parse(status);
     const ch = await prisma.challenge.findUnique({
       where: { id: idSchema.parse(id) },
-      select: { slug: true, title: true, type: true, status: true, _count: { select: { questions: true, submissions: true } } },
+      select: { slug: true, title: true, type: true, status: true, _count: { select: { questions: true, submissions: true, attempts: true } } },
     });
     if (!ch) throw new UserFacingError("Challenge topilmadi");
     if (ch.status === "RESULTS_PUBLISHED") throw new UserFacingError("Natijalar e’lon qilingan challenge holatini o‘zgartirib bo‘lmaydi");
     if (status === "PUBLISHED" && ch.type === "QUIZ" && ch._count.questions === 0) throw new UserFacingError("Testni e’lon qilishdan oldin savollar qo‘shing");
-    if (status === "DRAFT" && ch._count.submissions > 0) throw new UserFacingError("Topshiriqlar bor — qoralamaga qaytarib bo‘lmaydi");
+    if (status === "DRAFT" && (ch._count.submissions > 0 || ch._count.attempts > 0)) throw new UserFacingError("Topshiriqlar bor — qoralamaga qaytarib bo‘lmaydi");
     await prisma.challenge.update({ where: { id }, data: { status } });
     await audit({ actorId: admin.id, action: "challenge.status", targetType: "Challenge", targetId: id, summary: `${ch.title}: ${status}` });
     revalidateChallenges(ch.slug);
@@ -87,10 +100,11 @@ export async function setChallengeStatus(id: string, status: "DRAFT" | "PUBLISHE
 export async function deleteChallenge(id: string): Promise<ActionResult> {
   try {
     const admin = await assertAdmin();
-    const ch = await prisma.challenge.findUnique({ where: { id: idSchema.parse(id) }, select: { title: true, _count: { select: { submissions: true } } } });
+    const ch = await prisma.challenge.findUnique({ where: { id: idSchema.parse(id) }, select: { title: true, coverKey: true, _count: { select: { submissions: true, attempts: true } } } });
     if (!ch) throw new UserFacingError("Challenge topilmadi");
-    if (ch._count.submissions > 0) throw new UserFacingError("Topshiriqlar mavjud challenge’ni o‘chirib bo‘lmaydi. Uning o‘rniga yoping.");
+    if (ch._count.submissions > 0 || ch._count.attempts > 0) throw new UserFacingError("Topshiriqlar mavjud challenge’ni o‘chirib bo‘lmaydi. Uning o‘rniga yoping.");
     await prisma.challenge.delete({ where: { id } });
+    await deleteStoredFile(ch.coverKey);
     await audit({ actorId: admin.id, action: "challenge.delete", targetType: "Challenge", targetId: id, summary: ch.title });
     revalidateChallenges();
     return { ok: true, message: "Challenge o‘chirildi" };
@@ -99,29 +113,64 @@ export async function deleteChallenge(id: string): Promise<ActionResult> {
   }
 }
 
+/**
+ * Saves the question list. Existing questions are updated in place (their ids stay, so running attempts
+ * and saved answers remain valid). Once anyone has taken part, only the texts, the explanation and the
+ * lesson link may change — adding, removing or re-grading questions would make results unfair.
+ */
 export async function saveQuestions(challengeId: string, input: z.input<typeof questionsSchema>): Promise<ActionResult> {
   try {
     const admin = await assertAdmin();
     const data = questionsSchema.parse(input);
     const ch = await prisma.challenge.findUnique({
       where: { id: idSchema.parse(challengeId) },
-      select: { type: true, slug: true, title: true, _count: { select: { submissions: true } } },
+      select: {
+        type: true,
+        slug: true,
+        title: true,
+        _count: { select: { submissions: true, attempts: true } },
+        questions: { select: { id: true, options: true, correctIndex: true, points: true } },
+      },
     });
     if (!ch) throw new UserFacingError("Challenge topilmadi");
     if (ch.type !== "QUIZ") throw new UserFacingError("Savollar faqat test turidagi challenge uchun");
-    if (ch._count.submissions > 0) throw new UserFacingError("Topshiriqlar bor — baholash adolatli qolishi uchun savollarni o‘zgartirib bo‘lmaydi");
+
+    const lessonIds = [...new Set(data.questions.map((q) => q.lessonId).filter(Boolean))];
+    if (lessonIds.length) {
+      const found = await prisma.lesson.count({ where: { id: { in: lessonIds } } });
+      if (found !== lessonIds.length) throw new UserFacingError("Tanlangan dars topilmadi — sahifani yangilang");
+    }
+
+    const current = new Map(ch.questions.map((q) => [q.id, q]));
+    const started = ch._count.submissions > 0 || ch._count.attempts > 0;
+    const kept = data.questions.filter((q) => q.id && current.has(q.id));
+    if (started) {
+      const sameSet = kept.length === data.questions.length && kept.length === ch.questions.length;
+      const sameGrading = kept.every((q) => {
+        const old = current.get(q.id)!;
+        return old.options.length === q.options.length && old.correctIndex === q.correctIndex && old.points === q.points;
+      });
+      if (!sameSet || !sameGrading) {
+        throw new UserFacingError("Ishtirokchilar bor — faqat savol, variant matnlari, tushuntirish va darsni o‘zgartirish mumkin (savol qo‘shish, o‘chirish yoki to‘g‘ri javobni almashtirish mumkin emas)");
+      }
+    }
+
+    const keptIds = new Set(kept.map((q) => q.id));
     await prisma.$transaction([
-      prisma.challengeQuestion.deleteMany({ where: { challengeId } }),
-      prisma.challengeQuestion.createMany({
-        data: data.questions.map((q, i) => ({
-          challengeId,
+      prisma.challengeQuestion.deleteMany({ where: { challengeId, id: { notIn: [...keptIds] } } }),
+      ...data.questions.map((q, i) => {
+        const fields = {
           order: i,
           prompt: q.prompt,
           options: q.options,
           correctIndex: q.correctIndex,
           explanation: nullable(q.explanation),
           points: q.points,
-        })),
+          lessonId: q.lessonId || null,
+        };
+        return q.id && keptIds.has(q.id)
+          ? prisma.challengeQuestion.update({ where: { id: q.id }, data: fields })
+          : prisma.challengeQuestion.create({ data: { challengeId, ...fields } });
       }),
     ]);
     await audit({ actorId: admin.id, action: "challenge.update", targetType: "Challenge", targetId: challengeId, summary: `${ch.title}: ${data.questions.length} ta savol` });
